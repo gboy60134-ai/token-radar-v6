@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token launch board</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="dot"></span>TOKEN RADAR</div>
+  <h1>Which pre-token protocol is worth farming next?</h1>
+  <p class="sub">A launch radar, not a TVL table. Every row is a protocol that records no token, ranked by its <b>expected value</b> — what its token would be worth, times the chance it launches within a year. Click a row for the model breakdown and the farm plan.</p>
+  <p class="meta" id="meta"></p>
+</header>
+
+<section class="controls">
+  <input id="q" type="search" placeholder="Search name or slug…" aria-label="Search">
+  <select id="verdict" aria-label="Verdict">
+    <option value="">All verdicts</option><option>Farm</option><option>Watch</option><option>Skip</option>
+  </select>
+  <select id="category" aria-label="Category"><option value="">All categories</option></select>
+  <select id="sort" aria-label="Sort">
+    <option value="ev">Sort: expected value</option>
+    <option value="value">Sort: implied value</option>
+    <option value="tvl">Sort: TVL</option>
+    <option value="growth">Sort: 7-day growth</option>
+    <option value="age">Sort: age (no token)</option>
+    <option value="name">Sort: name A–Z</option>
+  </select>
+</section>
+
+<main>
+  <div class="tablewrap">
+  <table id="board">
+    <colgroup><col style="width:36px"><col style="width:172px"><col style="width:132px"><col style="width:86px"><col style="width:56px"><col style="width:106px"><col style="width:82px"><col style="width:106px"><col style="width:72px"><col style="width:66px"></colgroup>
+    <thead><tr>
+      <th>#</th><th>Protocol</th><th>Category</th><th>TVL</th><th>7d</th>
+      <th>Implied value</th><th>Launch odds</th><th>Expected value</th><th>Verdict</th><th>Age</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  </div>
+  <p class="count" id="count"></p>
+
+  <section id="detail" class="detail" aria-live="polite">
+    <p class="hint">Click a row to see its model breakdown and farm plan.</p>
+  </section>
+
+  <section class="method">
+    <h2>How the radar works</h2>
+    <p><b>Value.</b> Fitted from the snapshot's own launched protocols: log<sub>10</sub>(market cap) = <span id="formula"></span> + a category shift, shrunk toward zero so thin categories cannot swing the board. A protocol's implied value is what its token would be worth at that line, times a small momentum prior: up 20% in a week is worth 10% more, down 20% is worth 10% less.</p>
+    <p><b>Odds.</b> A censored hazard from exposure: launches over the years every dated protocol has been tracked. The pooled hazard is about 7% a year; each category gets a shrunk multiplier (clamped 0.4–2.5). Odds are the one-year launch chance, 1 − exp(−hazard × multiplier). The share launched by age band matches this flat hazard, so age does not raise or lower the odds — it is shown because it sets how much exposure the hazard rests on.</p>
+    <p><b>Rank.</b> Expected value = implied value × odds. Farm is the top 12, Watch the next 108, Skip the rest. The board covers all 40 of the snapshot's watchlist protocols, plus the best of the rest below the $50M floor.</p>
+    <p><b>Eligibility.</b> Only protocols that could plausibly issue a token are ranked: centralised exchanges, bridges, liquid staking and restaking, wrapped or staked products, versioned copies and exchange-named products are left out — the snapshot's own watchlist exclusions, minus its TVL floor. A protocol is said to record no token, never that it has none.</p>
+    <p><b>Farm plans.</b> Each plan is written for its category and names the protocol and its main chain, with what each step costs and how long it takes. Amounts are deliberately modest: farm with money you can leave working for months, not with the stack.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Snapshot <span id="asof"></span> · 758 protocols at or above $5M TVL · 40 on the watchlist · Model fitted on the launched protocols in the same snapshot · No token is promised; an implied value is this radar's claim, not a fact.</p>
+</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
